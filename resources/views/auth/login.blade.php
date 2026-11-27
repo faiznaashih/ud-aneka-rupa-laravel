@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin - UD Aneka Rupa</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/img/favicon-32.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -56,8 +57,8 @@
         }
         .login-logo {
             width: 60px; height: 60px;
-            background: linear-gradient(135deg, var(--primary), #FBBF24);
-            border-radius: 16px;
+            background: #fff;
+            border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             color: white;
             font-size: 1.5rem;
@@ -108,6 +109,9 @@
             background: var(--light-bg);
             color: var(--primary);
             padding: 0 14px;
+	    display: flex;
+	    align-items: center;
+	    justify-content: center;
         }
         .back-link { color: var(--primary); text-decoration:none; font-size:.85rem; font-weight:600; }
         .back-link:hover { text-decoration:underline; }
@@ -118,7 +122,7 @@
 <div class="login-card">
     <div class="text-center mb-4">
         <div class="login-logo">
-            <i class="fa-solid fa-cookie-bite"></i>
+            <img src="{{ asset('assets/img/logo.png') }}" alt="Logo UD Aneka Rupa" style="width:56px;height:56px;object-fit:contain;">
         </div>
         <h4 class="fw-800 mb-1">Admin Panel</h4>
         <p class="text-muted small mb-0">UD Aneka Rupa — Sistem Informasi</p>
@@ -160,10 +164,6 @@
                 <span class="pass-toggle" onclick="togglePass()">
                     <i class="fa-solid fa-eye" id="passIcon"></i>
                 </span>
-            </div>
-            <div class="mt-1 text-muted" style="font-size:.77rem;">
-                <i class="fa-solid fa-circle-info me-1"></i>
-                Demo: username = <code>admin</code>, password = <code>admin123</code>
             </div>
         </div>
 

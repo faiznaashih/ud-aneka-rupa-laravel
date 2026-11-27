@@ -8,6 +8,7 @@ use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -43,12 +44,17 @@ class OrderController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'regex:/^[0-9\-\s]{10,13}$/'],
-            'address' => ['required', 'string'],
-            'notes' => ['nullable', 'string'],
+            'phone' => ['required', 'string', 'regex:/^[0-9+\-\s]{10,20}$/'],
+            'address' => ['required', 'string', 'max:1500'],
+            'notes' => ['nullable', 'string', 'max:1500'],
+            // Metode pembayaran: COD atau transfer bank (default COD)
+            'payment_method' => ['nullable', 'in:cod,transfer'],
         ], [
             'phone.regex' => 'Format nomor HP tidak valid.',
+            'payment_method.in' => 'Metode pembayaran tidak valid.',
         ]);
+
+        $paymentMethod = $validated['payment_method'] ?? 'cod';
 
         $cart = session('cart', []);
         if (empty($cart)) {
@@ -65,18 +71,21 @@ class OrderController extends Controller
             }
         }
 
-        $order = DB::transaction(function () use ($validated, $cart, $products) {
-            $customer = Customer::create([
-                'name' => $validated['name'],
-                'phone' => $validated['phone'],
-                'address' => $validated['address'],
-            ]);
+        $order = DB::transaction(function () use ($validated, $cart, $products, $paymentMethod) {
+
+            $customer=Auth::guard('customer')->user();
+            abort_unless($customer, 401);
+            $customer->fill(['name'=>$validated['name'],'phone'=>$validated['phone'],'address'=>$validated['address']])->save();
 
             $order = Order::create([
                 'customer_id' => $customer->id,
+                'recipient_name' => $validated['name'],
+                'recipient_phone' => $validated['phone'],
+                'shipping_address' => $validated['address'],
                 'status' => 'pending',
                 'notes' => $validated['notes'] ?? null,
                 'total' => 0,
+                'payment_method' => $paymentMethod,
             ]);
 
             $total = 0;
@@ -92,6 +101,9 @@ class OrderController extends Controller
                     'quantity' => $qty,
                     'subtotal' => $subtotal,
                 ]);
+
+                // Kurangi stok produk sesuai jumlah yang dipesan
+                $product->decrement('stock', $qty);
             }
 
             $order->update(['total' => $total]);
@@ -102,33 +114,18 @@ class OrderController extends Controller
         // Kosongkan keranjang setelah pesanan berhasil
         session()->forget('cart');
 
+        $pesan = $paymentMethod === 'transfer'
+            ? 'Pesanan berhasil dibuat. Silakan transfer sesuai total pesanan, lalu unggah bukti transfer di halaman ini.'
+            : 'Pesanan berhasil dibuat. Pembayaran dilakukan saat barang diterima (COD).';
+
         return redirect()
-            ->route('orders.create')
-            ->with('order_success', $order->order_code);
+            ->route('customer.orders.show', $order->order_code)
+            ->with('success', $pesan);
     }
 
-    // Cek Status Pesanan
-    public function cekStatus(Request $request): View
+    // Kompatibilitas alamat lama; rincian pesanan hanya tersedia setelah login.
+    public function cekStatus(Request $request): RedirectResponse
     {
-        $kode = $request->input('kode_pesanan', $request->query('kode', ''));
-
-        $order = null;
-        $notFound = false;
-
-        if ($kode) {
-            $order = Order::with(['customer', 'items.product'])
-                ->where('order_code', $kode)
-                ->first();
-
-            if (! $order) {
-                $notFound = true;
-            }
-        }
-
-        return view('orders.cek-status', [
-            'order' => $order,
-            'kodeInput' => $kode,
-            'notFound' => $notFound,
-        ]);
+        return redirect()->route('customer.orders.index');
     }
 }

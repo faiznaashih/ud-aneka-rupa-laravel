@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') — Admin UD Aneka Rupa</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/img/favicon-32.png') }}">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -38,8 +39,8 @@
     }
     .brand-logo {
         width: 40px; height: 40px;
-        background: linear-gradient(135deg, var(--primary), #FBBF24);
-        border-radius: 10px;
+        background: #fff;
+        border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
         color: white; font-size: 1rem;
     }
@@ -197,7 +198,7 @@
 <aside class="admin-sidebar" id="adminSidebar">
     <div class="sidebar-brand">
         <div class="d-flex align-items-center gap-2">
-            <div class="brand-logo"><i class="fa-solid fa-cookie-bite"></i></div>
+            <div class="brand-logo"><img src="{{ asset('assets/img/logo.png') }}" alt="Logo UD Aneka Rupa" style="width:38px;height:38px;object-fit:contain;"></div>
             <div>
                 <div class="text-white fw-700" style="font-size:.9rem;">UD Aneka Rupa</div>
                 <div class="text-warning" style="font-size:.68rem;">Admin Panel</div>

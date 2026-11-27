@@ -28,8 +28,8 @@
     <div class="col-xl-3 col-md-6">
         <div class="stat-card" style="border-left-color:#22C55E;">
             <div class="stat-card-icon" style="background:#F0FDF4;color:#22C55E;"><i class="fa-solid fa-money-bill-wave"></i></div>
-            <div class="stat-num" style="font-size:1.3rem;">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</div>
-            <div class="stat-label">Total Pendapatan</div>
+            <div class="stat-num" style="font-size:1.5rem;">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</div>
+            <div class="stat-label">Nilai Pesanan Selesai</div>
         </div>
     </div>
 </div>
@@ -65,7 +65,13 @@
                                 <div class="fw-600">{{ $p->customer->name ?? '-' }}</div>
                                 <div class="text-muted small">{{ $p->created_at->format('d M Y') }}</div>
                             </td>
-                            <td class="text-muted small">{{ $p->items->first()->product_name ?? '-' }}</td>
+                            <td class="text-muted small">
+                                @forelse ($p->items as $item)
+                                    <div>{{ $item->product_name }} &times; {{ $item->quantity }}</div>
+                                @empty
+                                    -
+                                @endforelse
+                            </td>
                             <td class="fw-700" style="color:var(--primary);">Rp {{ number_format($p->total, 0, ',', '.') }}</td>
                             <td>
                                 @php($b = \App\Support\StatusBadge::map($p->status))
@@ -86,7 +92,7 @@
                 <h6 class="page-card-title"><i class="fa-solid fa-triangle-exclamation me-2" style="color:#FBBF24;"></i>Stok Rendah</h6>
             </div>
             @if ($stokRendah->isEmpty())
-            <p class="text-muted small text-center py-2">Semua stok aman ✓</p>
+            <p class="text-muted small text-center py-2">Semua stok aman</p>
             @else
             @foreach ($stokRendah as $p)
             <div class="d-flex justify-content-between align-items-center mb-3 pb-3" style="border-bottom:1px solid #F5F5F4;">

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -44,7 +45,28 @@ class OrderController extends Controller
             'status' => ['required', 'in:pending,diproses,dikirim,selesai,dibatalkan'],
         ]);
 
-        $order->update($validated);
+        $oldStatus = $order->status;
+        $newStatus = $validated['status'];
+
+        DB::transaction(function () use ($order, $oldStatus, $newStatus) {
+            $order->load('items.product');
+
+            // Pesanan baru dibatalkan -> kembalikan stok
+            if ($newStatus === 'dibatalkan' && $oldStatus !== 'dibatalkan') {
+                foreach ($order->items as $item) {
+                    $item->product?->increment('stock', $item->quantity);
+                }
+            }
+
+            // Pesanan yang dibatalkan diaktifkan lagi -> potong stok lagi
+            if ($oldStatus === 'dibatalkan' && $newStatus !== 'dibatalkan') {
+                foreach ($order->items as $item) {
+                    $item->product?->decrement('stock', $item->quantity);
+                }
+            }
+
+            $order->update(['status' => $newStatus]);
+        });
 
         return redirect()
             ->route('admin.orders.index', $request->only('status') ? ['status' => $request->query('status')] : [])

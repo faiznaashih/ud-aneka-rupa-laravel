@@ -39,7 +39,7 @@
                         <div class="stat-label">Pesanan Selesai</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-num">38+</div>
+                        <div class="stat-num">32+</div>
                         <div class="stat-label">Tahun Pengalaman</div>
                     </div>
                 </div>
@@ -51,20 +51,8 @@
                          onerror="this.src='https://placehold.co/600x460/FFF7ED/F97316?text=UD+Aneka+Rupa&font=playfair-display'"
                          alt="Kerupuk UD Aneka Rupa"
                          class="img-fluid" style="height:460px;object-fit:cover;object-position:center;">
-                    <div class="hero-float-card card-1">
-                        <div class="float-icon"><i class="fa-solid fa-award"></i></div>
-                        <div>
-                            <div style="font-weight:700;font-size:.85rem;">Kualitas Terjamin</div>
-                            <div style="font-size:.75rem;color:var(--gray);">Bersertifikat BPOM</div>
-                        </div>
-                    </div>
-                    <div class="hero-float-card card-2">
-                        <div class="float-icon"><i class="fa-solid fa-truck-fast"></i></div>
-                        <div>
-                            <div style="font-weight:700;font-size:.85rem;">Pengiriman Cepat</div>
-                            <div style="font-size:.75rem;color:var(--gray);">Seluruh Indonesia</div>
-                        </div>
-                    </div>
+                    
+                   
                 </div>
             </div>
         </div>
@@ -165,6 +153,13 @@
 </section>
 
 <!-- CTA -->
+<style>
+    /* Hiasan lingkaran tidak boleh menghalangi klik */
+    .cta-section::before,
+    .cta-section::after { pointer-events: none; }
+    /* Isi CTA selalu berada di atas hiasan */
+    .cta-section .row { position: relative; z-index: 2; }
+</style>
 <section class="py-5">
     <div class="container">
         <div class="cta-section text-center text-white">
@@ -179,64 +174,12 @@
                         Minimum order terjangkau, pengiriman ke seluruh wilayah.
                     </p>
                     <div class="d-flex flex-wrap justify-content-center gap-3">
-                        <a href="{{ route('products.index') }}" class="btn btn-light fw-bold px-4 py-2" style="border-radius:50px;color:var(--primary);">
+                        <a href="{{ route('products.index') }}" class="btn btn-light fw-bold px-4 py-2" style="border-radius:50px;color:var(--primary);position:relative;z-index:5;">
                             <i class="fa-solid fa-cart-shopping me-2"></i> Pesan Sekarang
                         </a>
-                        <a href="{{ route('orders.cek-status') }}" class="btn btn-outline-light fw-bold px-4 py-2" style="border-radius:50px;">
+                        <a href="{{ route('orders.cek-status') }}" class="btn btn-outline-light fw-bold px-4 py-2" style="border-radius:50px;position:relative;z-index:5;">
                             <i class="fa-solid fa-magnifying-glass me-2"></i> Cek Status
                         </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- TESTIMONI -->
-<section class="py-5" style="background: var(--light-bg);">
-    <div class="container">
-        <div class="text-center mb-5">
-            <span class="section-badge"><i class="fa-solid fa-quote-left me-1"></i> Testimoni</span>
-            <h2 class="section-title">Kata <span>Pelanggan</span> Kami</h2>
-            <div class="divider-orange"></div>
-        </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="testi-card">
-                    <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                    <p class="testi-text">"Kerupuk udangnya enak banget! Renyah dan gurih. Keluarga saya suka semua, langsung habis dalam sehari!"</p>
-                    <div class="testi-author">
-                        <div class="testi-avatar">B</div>
-                        <div>
-                            <div class="testi-name">Budi Santoso</div>
-                            <div class="testi-loc"><i class="fa-solid fa-location-dot me-1"></i>Surabaya</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="testi-card">
-                    <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                    <p class="testi-text">"Pesan online gampang banget! Langsung bisa cek status pesanan. Kerupuk ikannya pedas sesuai selera saya."</p>
-                    <div class="testi-author">
-                        <div class="testi-avatar">S</div>
-                        <div>
-                            <div class="testi-name">Siti Rahayu</div>
-                            <div class="testi-loc"><i class="fa-solid fa-location-dot me-1"></i>Sidoarjo</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="testi-card">
-                    <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></div>
-                    <p class="testi-text">"Kualitas kerupuknya bagus dan harganya terjangkau. Saya sering beli untuk dibawa sebagai oleh-oleh."</p>
-                    <div class="testi-author">
-                        <div class="testi-avatar">A</div>
-                        <div>
-                            <div class="testi-name">Ahmad Fauzi</div>
-                            <div class="testi-loc"><i class="fa-solid fa-location-dot me-1"></i>Gresik</div>
-                        </div>
                     </div>
                 </div>
             </div>

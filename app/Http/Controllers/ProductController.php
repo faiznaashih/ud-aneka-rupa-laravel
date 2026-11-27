@@ -12,7 +12,15 @@ class ProductController extends Controller
     // Beranda: hero, fitur, produk unggulan, CTA, testimoni
     public function home(): View
     {
-        $products = Product::where('is_active', true)->latest()->take(6)->get();
+        $products = Product::where('is_active', true)
+    		->withCount(['orderItems' => function ($q) {
+        		$q->whereHas('order', fn ($o) => $o->where('status', '!=', 'dibatalkan'));
+    		}])
+    		->orderByDesc('order_items_count')
+    		->latest()
+    		->take(6)
+    		->get();
+
         $totalProduk = Product::where('is_active', true)->count();
         $totalPesananSelesai = Order::where('status', 'selesai')->count();
 

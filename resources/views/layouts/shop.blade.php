@@ -9,6 +9,8 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/img/favicon-32.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/img/favicon-192.png') }}">
 </head>
 <body>
 
@@ -24,9 +26,8 @@
 <nav class="navbar navbar-expand-lg navbar-light sticky-top" id="mainNavbar">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('home') }}">
-            <div class="brand-icon">
-                <i class="fa-solid fa-cookie-bite"></i>
-            </div>
+            <img src="{{ asset('assets/img/logo.png') }}" alt="Logo UD Aneka Rupa"
+                 style="width:46px;height:46px;object-fit:contain;flex-shrink:0;">
             <div>
                 <span class="brand-name">UD Aneka Rupa</span>
                 <small class="brand-tagline d-block">Pabrik Kerupuk</small>
@@ -37,7 +38,7 @@
             <a href="{{ route('cart.index') }}" class="position-relative d-inline-flex align-items-center justify-content-center"
                style="width:42px;height:42px;border-radius:50%;background:var(--light-bg);color:var(--primary);">
                 <i class="fa-solid fa-cart-shopping"></i>
-                @php($cartCount = collect(session('cart', []))->sum())
+                @php($cartCount = count(session('cart', [])))
                 @if ($cartCount > 0)
                 <span class="position-absolute badge rounded-pill bg-danger" style="top:-4px;right:-4px;font-size:.65rem;">
                     {{ $cartCount }}
@@ -62,11 +63,22 @@
                         <i class="fa-solid fa-boxes-stacked me-1"></i> Produk
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('orders.cek-status') ? 'active' : '' }}" href="{{ route('orders.cek-status') }}">
-                        <i class="fa-solid fa-magnifying-glass me-1"></i> Cek Pesanan
-                    </a>
+
+
+                @auth('customer')
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-user-circle me-1"></i> {{ Auth::guard('customer')->user()->name }}</a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ route('customer.orders.index') }}">Pesanan Saya</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><form method="POST" action="{{ route('customer.logout') }}">@csrf<button type="submit" class="dropdown-item text-danger">Keluar</button></form></li>
+                    </ul>
                 </li>
+                @else
+                <li class="nav-item"><a class="nav-link" href="{{ route('customer.login') }}"><i class="fa-solid fa-user me-1"></i> Masuk</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ route('customer.register') }}"><i class="fa-solid fa-user-plus me-1"></i> Daftar</a></li>
+                @endauth
+
                 <li class="nav-item ms-lg-2">
                     <a class="btn btn-order" href="{{ route('cart.index') }}">
                         <i class="fa-solid fa-cart-shopping me-1"></i> Keranjang
@@ -98,15 +110,14 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="footer-brand mb-3">
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <div class="brand-icon-sm">
-                                <i class="fa-solid fa-cookie-bite"></i>
-                            </div>
+                            <img src="{{ asset('assets/img/logo.png') }}" alt="Logo UD Aneka Rupa"
+                                 style="width:44px;height:44px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;">
                             <div>
                                 <h5 class="mb-0 text-white fw-bold">UD Aneka Rupa</h5>
                                 <small class="text-warning">Pabrik Kerupuk</small>
                             </div>
                         </div>
-                        <p class="footer-desc">Produsen kerupuk berkualitas dengan cita rasa autentik sejak tahun 1985.</p>
+                        <p class="footer-desc">Produsen kerupuk berkualitas dengan cita rasa autentik sejak tahun 1994.</p>
                     </div>
                     <div class="social-links">
                         <a href="https://wa.me/6281913207335" target="_blank" class="social-link"><i class="fab fa-whatsapp"></i></a>
@@ -117,7 +128,7 @@
                     <ul class="footer-links">
                         <li><a href="{{ route('home') }}">Beranda</a></li>
                         <li><a href="{{ route('products.index') }}">Produk</a></li>
-                        <li><a href="{{ route('orders.cek-status') }}">Cek Pesanan</a></li>
+                        <li><a href="{{ route('customer.orders.index') }}">Pesanan Saya</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-2 col-md-6 col-6">
@@ -134,7 +145,6 @@
                     <ul class="footer-contact">
                         <li><i class="fa-solid fa-location-dot text-warning"></i><span>Desa Tlasih, Tulangan, Sidoarjo, Jawa Timur</span></li>
                         <li><i class="fa-solid fa-phone text-warning"></i><span>+62 819-1320-7335</span></li>
-                        <li><i class="fa-solid fa-envelope text-warning"></i><span>info@udanekarupa.com</span></li>
                         <li><i class="fa-solid fa-clock text-warning"></i><span>Senin - Sabtu: 08.00 - 17.00 WIB</span></li>
                     </ul>
                 </div>

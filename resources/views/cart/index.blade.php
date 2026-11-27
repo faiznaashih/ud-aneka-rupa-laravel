@@ -56,10 +56,9 @@
                                     @csrf @method('PATCH')
                                     <div class="qty-control" style="transform:scale(.85);transform-origin:left;">
                                         <button type="button" class="qty-btn" onclick="stepQty(this, -1)">−</button>
-                                        <input type="number" name="quantity" class="qty-input" value="{{ $item['qty'] }}" min="1" max="{{ $p->stock }}">
+                                        <input type="number" name="quantity" class="qty-input" value="{{ $item['qty'] }}" min="1" max="{{ $p->stock }}" onchange="this.form.submit()">
                                         <button type="button" class="qty-btn" onclick="stepQty(this, 1)">+</button>
                                     </div>
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;font-size:.75rem;">Update</button>
                                 </form>
                                 <span class="fw-800" style="color:var(--primary);">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>
                             </div>
@@ -106,6 +105,7 @@ function stepQty(btn, delta) {
     if (val < 1) val = 1;
     if (val > max) val = max;
     input.value = val;
+    input.form.submit();
 }
 </script>
 @endpush

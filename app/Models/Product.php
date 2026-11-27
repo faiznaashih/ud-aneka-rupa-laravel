@@ -25,9 +25,17 @@ class Product extends Model
     {
         parent::boot();
 
-        static::creating(function (Product $product) {
-            if (empty($product->slug)) {
-                $product->slug = Str::slug($product->name) . '-' . Str::random(5);
+        // Jalan saat produk ditambah maupun diedit
+        static::saving(function (Product $product) {
+            $base = Str::slug($product->name);
+
+            // Slug dianggap sesuai jika formatnya: nama-produk + "-" + 5 karakter acak
+            $sesuai = !empty($product->slug)
+                && Str::startsWith($product->slug, $base . '-')
+                && strlen($product->slug) === strlen($base) + 6;
+
+            if (! $sesuai) {
+                $product->slug = $base . '-' . Str::random(5);
             }
         });
     }

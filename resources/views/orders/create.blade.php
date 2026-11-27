@@ -42,12 +42,14 @@
                     </div>
                     @endif
 
+
+                    <p class="small text-muted">Masuk sebagai {{ Auth::guard('customer')->user()->email }}. Lengkapi nomor WhatsApp dan alamat untuk pengiriman.</p>
                     <form method="POST" action="{{ route('orders.store') }}" id="formPesan" onsubmit="return validateForm('formPesan')">
                         @csrf
 
                         <div class="mb-3">
                             <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control" placeholder="Masukkan nama lengkap Anda" value="{{ old('name') }}" required>
+                            <input type="text" name="name" class="form-control" placeholder="Masukkan nama lengkap Anda" value="{{ old('name', Auth::guard('customer')->user()?->name) }}" required>
                             <div class="invalid-feedback">Nama wajib diisi.</div>
                         </div>
 
@@ -57,20 +59,47 @@
                                 <span class="input-group-text" style="border:2px solid #E7E5E4;border-right:0;background:var(--light-bg);">
                                     <i class="fa-solid fa-phone"></i>
                                 </span>
-                                <input type="tel" name="phone" class="form-control" style="border-left:0;" placeholder="Contoh: 081234567890" value="{{ old('phone') }}" required>
+                                <input type="tel" name="phone" class="form-control" style="border-left:0;" placeholder="Contoh: 081234567890" value="{{ old('phone', Auth::guard('customer')->user()?->phone) }}" required>
                             </div>
                             <div class="invalid-feedback">Nomor HP wajib diisi.</div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Alamat Pengiriman <span class="text-danger">*</span></label>
-                            <textarea name="address" class="form-control" rows="3" placeholder="Masukkan alamat lengkap termasuk kecamatan dan kota..." required>{{ old('address') }}</textarea>
+                            <textarea name="address" class="form-control" rows="3" placeholder="Masukkan alamat lengkap termasuk kecamatan dan kota..." required>{{ old('address', Auth::guard('customer')->user()?->address) }}</textarea>
                             <div class="invalid-feedback">Alamat wajib diisi.</div>
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label">Catatan (Opsional)</label>
                             <textarea name="notes" class="form-control" rows="2" placeholder="Catatan tambahan untuk pesanan (misal: kemasan khusus, permintaan lain)">{{ old('notes') }}</textarea>
+                        </div>
+
+                        @php($metode = old('payment_method', 'cod'))
+                        <div class="mb-4">
+                            <label class="form-label">Metode Pembayaran <span class="text-danger">*</span></label>
+
+                            <label class="d-flex align-items-start gap-2 p-3 mb-2 rounded-3" style="border:2px solid #E7E5E4;cursor:pointer;">
+                                <input type="radio" name="payment_method" value="cod" class="form-check-input mt-1" onchange="toggleRekening()" {{ $metode === 'cod' ? 'checked' : '' }}>
+                                <span>
+                                    <span class="fw-700 d-block"><i class="fa-solid fa-hand-holding-dollar me-1" style="color:var(--primary);"></i> Bayar di Tempat (COD)</span>
+                                    <span class="small text-muted">Bayar saat barang diterima.</span>
+                                </span>
+                            </label>
+
+                            <label class="d-flex align-items-start gap-2 p-3 rounded-3" style="border:2px solid #E7E5E4;cursor:pointer;">
+                                <input type="radio" name="payment_method" value="transfer" class="form-check-input mt-1" onchange="toggleRekening()" {{ $metode === 'transfer' ? 'checked' : '' }}>
+                                <span>
+                                    <span class="fw-700 d-block"><i class="fa-solid fa-building-columns me-1" style="color:var(--primary);"></i> Transfer Bank</span>
+                                    <span class="small text-muted">Transfer lalu unggah bukti di halaman detail pesanan.</span>
+                                </span>
+                            </label>
+
+                            <div id="infoRekening" class="mt-2 p-3 rounded-3 small" style="background:var(--light-bg);border:1px dashed var(--primary-light);display:none;">
+                                <div class="text-muted mb-1">Transfer ke rekening berikut setelah pesanan dibuat:</div>
+                                <div class="fw-700">{{ config('pembayaran.bank') }} &middot; {{ config('pembayaran.no_rek') }}</div>
+                                <div>a.n. {{ config('pembayaran.atas_nama') }}</div>
+                            </div>
                         </div>
 
                         <button type="submit" class="btn-primary-custom w-100 justify-content-center py-3" style="display:flex;">
@@ -112,9 +141,9 @@
                     <div class="mt-4 p-3 rounded-3" style="background:linear-gradient(135deg,var(--light-bg),#FEF3C7);border:1px solid var(--primary-light);">
                         <p class="mb-2 small fw-600"><i class="fa-solid fa-info-circle me-1" style="color:var(--primary);"></i> Informasi Pemesanan:</p>
                         <ul class="mb-0 small text-muted" style="padding-left:1.2rem;">
-                            <li>Pesanan akan dikonfirmasi via WhatsApp</li>
                             <li>Pembayaran dilakukan saat barang diterima (COD)</li>
-                            <li>Simpan kode pesanan untuk melacak status</li>
+			    <li>untuk transfer, unggah bukti pembayaran di detail pesanan</li>
+                            <li>Lihat status dan unduh invoice melalui Pesanan Saya</li>
                         </ul>
                     </div>
                 </div>
@@ -131,7 +160,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     Swal.fire({
         icon: 'success',
-        title: '🎉 Pesanan Berhasil!',
+        title: 'Pesanan Berhasil!',
         html: `
             <p>Pesanan Anda telah berhasil dibuat.</p>
             <div style="background:#FFF7ED;border:2px solid #FED7AA;border-radius:12px;padding:12px 20px;margin:12px 0;">
@@ -141,18 +170,23 @@ document.addEventListener('DOMContentLoaded', function() {
             <p style="color:#78716C;font-size:.87rem;">Simpan kode ini untuk melacak status pesanan Anda</p>
         `,
         confirmButtonColor: '#F97316',
-        confirmButtonText: 'Lihat Status Pesanan',
+        confirmButtonText: 'Lihat Pesanan Saya',
         showCancelButton: true,
         cancelButtonText: 'Belanja Lagi',
         cancelButtonColor: '#78716C'
     }).then(result => {
         if (result.isConfirmed) {
-            window.location.href = "{{ route('orders.cek-status', ['kode' => session('order_success')]) }}";
+            window.location.href = "{{ route('customer.orders.index') }}";
         } else {
             window.location.href = "{{ route('products.index') }}";
         }
     });
 });
 @endif
+function toggleRekening() {
+    const pilih = document.querySelector('input[name="payment_method"]:checked');
+    document.getElementById('infoRekening').style.display = (pilih && pilih.value === 'transfer') ? 'block' : 'none';
+}
+document.addEventListener('DOMContentLoaded', toggleRekening);
 </script>
 @endpush

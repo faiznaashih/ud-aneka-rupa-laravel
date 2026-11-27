@@ -30,39 +30,24 @@
         <!-- Search -->
         <form method="GET" action="{{ route('products.index') }}" class="mb-4">
             @if ($kategori)<input type="hidden" name="kategori" value="{{ $kategori }}">@endif
-            @if ($sort)<input type="hidden" name="sort" value="{{ $sort }}">@endif
             <div class="search-wrap mx-auto" style="max-width:480px;">
                 <input type="text" name="search" class="form-control" placeholder="Cari produk kerupuk..." value="{{ $search }}">
                 <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
             </div>
         </form>
 
-        <!-- Filter + Sort Bar -->
-        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
-            <div class="d-flex gap-2 flex-wrap">
+        <!-- Filter Kategori -->
+        <div class="d-flex gap-2 flex-wrap mb-4">
+            @php
+                $kategoriList = ['semua' => 'Semua', 'original' => 'Kerupuk Original', 'gurih' => 'Kerupuk Gurih', 'pedas' => 'Kerupuk Pedas', 'manis' => 'Kerupuk Manis'];
+            @endphp
+            @foreach ($kategoriList as $k => $label)
                 @php
-                    $kategoriList = ['semua' => 'Semua', 'original' => 'Kerupuk Original', 'gurih' => 'Kerupuk Gurih', 'pedas' => 'Kerupuk Pedas', 'manis' => 'Kerupuk Manis'];
+                    $isActive = ($k === $kategori || ($k === 'semua' && !$kategori)) ? 'active' : '';
+                    $url = route('products.index', array_filter(['search' => $search ?: null, 'kategori' => $k === 'semua' ? null : $k]));
                 @endphp
-                @foreach ($kategoriList as $k => $label)
-                    @php
-                        $isActive = ($k === $kategori || ($k === 'semua' && !$kategori)) ? 'active' : '';
-                        $url = route('products.index', array_filter(['search' => $search ?: null, 'kategori' => $k === 'semua' ? null : $k, 'sort' => $sort !== 'terbaru' ? $sort : null]));
-                    @endphp
-                    <a href="{{ $url }}" class="pill-filter {{ $isActive }}">{{ $label }}</a>
-                @endforeach
-            </div>
-
-            <form method="GET" action="{{ route('products.index') }}" class="d-flex align-items-center gap-2">
-                @if ($search)<input type="hidden" name="search" value="{{ $search }}">@endif
-                @if ($kategori)<input type="hidden" name="kategori" value="{{ $kategori }}">@endif
-                <label class="text-muted small mb-0 text-nowrap"><i class="fa-solid fa-arrow-down-wide-short me-1"></i>Urutkan</label>
-                <select name="sort" class="form-select form-select-sm sort-select" onchange="this.form.submit()">
-                    <option value="terpopuler" {{ $sort === 'terpopuler' ? 'selected' : '' }}>Terpopuler</option>
-                    <option value="terbaru" {{ $sort === 'terbaru' || !$sort ? 'selected' : '' }}>Terbaru</option>
-                    <option value="harga-asc" {{ $sort === 'harga-asc' ? 'selected' : '' }}>Harga Terendah</option>
-                    <option value="harga-desc" {{ $sort === 'harga-desc' ? 'selected' : '' }}>Harga Tertinggi</option>
-                </select>
-            </form>
+                <a href="{{ $url }}" class="pill-filter {{ $isActive }}">{{ $label }}</a>
+            @endforeach
         </div>
 
         @if ($search || $kategori)
@@ -100,20 +85,11 @@
                     <div class="product-card-v2-img">
                         <img src="{{ $p->image ? asset('storage/' . $p->image) : 'https://placehold.co/400x300/FFF7ED/F97316?text=' . urlencode(substr($p->name, 0, 15)) }}" alt="{{ $p->name }}" loading="lazy">
 
-                        @if ($p->id === $bestSellerId)
-                        <span class="badge-v2" style="background:#1C1917;">
-                            <i class="fa-solid fa-crown me-1"></i>Best Seller
-                        </span>
-                        @else
                         <span class="badge-v2" style="background:{{ $categoryBadge[$p->category]['bg'] ?? '#78716C' }};">
                             {{ $categoryBadge[$p->category]['label'] ?? ucfirst($p->category) }}
                         </span>
-                        @endif
 
-                        <button type="button" class="wishlist-btn" onclick="this.classList.toggle('active')" title="Simpan ke favorit">
-                            <i class="fa-regular fa-heart"></i>
-                        </button>
-                    </div>
+                        </div>
                     <div class="product-card-v2-body">
                         <h5 class="product-card-v2-name">{{ $p->name }}</h5>
                         <p class="product-card-v2-desc">{{ \Illuminate\Support\Str::limit($p->description, 60) }}</p>
@@ -246,13 +222,6 @@
 }
 .pill-filter:hover { border-color: #F97316; color: #F97316; }
 .pill-filter.active { background: #F97316; border-color: #F97316; color: white; }
-
-.sort-select {
-    width: auto;
-    border-radius: 8px;
-    border: 1px solid #E7E5E4;
-    font-size: .85rem;
-}
 
 .product-card-v2 {
     background: white;

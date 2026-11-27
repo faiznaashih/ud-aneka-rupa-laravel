@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Cadangan berkas .env (berisi kunci rahasia)
+.env.backup-*

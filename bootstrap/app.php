@@ -11,7 +11,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Ada dua halaman masuk yang berbeda. Pengunjung yang belum masuk
+        // diarahkan ke halaman yang sesuai: area admin ke login admin,
+        // selain itu ke login pelanggan.
+        $middleware->redirectGuestsTo(function ($request) {
+            return $request->is('admin', 'admin/*')
+                ? route('login')
+                : route('customer.login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
